@@ -1,0 +1,26 @@
+name: hello
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python agent.py check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hello-${{ matrix.os }}
+          path: build/release/hello${{ runner.os == 'Windows' && '.exe' || '' }}
+          if-no-files-found: error
